@@ -39,7 +39,7 @@ button{font:inherit;color:var(--ink);background:var(--btn);border:2px solid #f3e
 .de{background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5}.de span{color:#c4d4e6;font-size:12px}
 #start{position:fixed;inset:0;z-index:12;background:#0e1a2b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 #start h1{margin:0;font-size:clamp(28px,9vw,44px)}
-#start p{margin:0;color:#c4d4e6;font-size:14px;line-height:1.7;max-width:340px}
+#start p{margin:0;color:#c4d4e6;font-size:14px;line-height:1.7;max-width:340px;word-break:keep-all}
 #start button,#over button{padding:12px 26px;font-size:16px}
 #err{color:#ffd08a;font-size:13px;min-height:1em;max-width:320px}
 </style>
@@ -49,7 +49,7 @@ button{font:inherit;color:var(--ink);background:var(--btn);border:2px solid #f3e
 <div id="shade"></div><canvas id="cv"></canvas><div id="vig"></div>
 <div id="dim"></div><div id="bt"></div><div id="bb"></div><div id="say"></div><div id="toast"></div>
 <div id="hud" hidden><div><div id="st"></div><div id="wk"></div><div id="gpa"></div><div class="bar" id="ebar"><i></i></div></div>
- <div id="side"><button id="re">다시 맞추기</button><button id="blow">후~ 불기</button><button id="dexb">도감 0/7</button><button id="mute">소리 끄기</button></div></div>
+ <div id="side"><button id="re">다시 맞추기</button><button id="blow">후~ 불기</button><button id="dexb">도감 0/6</button><button id="mute">소리 끄기</button></div></div>
 <div id="hint" hidden></div>
 <div class="pad" id="pl" hidden>▲</div><button id="act" hidden aria-label="상호작용"></button><div class="pad" id="pr" hidden>▲</div>
 <div id="over" hidden><h2 id="ot"></h2><p id="op"></p><button id="again">다시 시작</button></div>
@@ -57,8 +57,9 @@ button{font:inherit;color:var(--ink);background:var(--btn);border:2px solid #f3e
 <div id="dex" hidden><h2>엔딩 도감</h2><div id="dexl"></div><button id="dexx">닫기</button></div>
 <div id="start">
  <h1>jAR Univ.</h1>
- <p style="font-size:18px;color:#f3e6d3;font-weight:700">장독 대학교</p>
- <p>입학을 환영합니다. 1학기 개강이에요.<br>눈앞이 캄캄한 신입생 Hurry Pot-ter가 흘러가는 바다에서 한 학기를 버팁니다.<br>후~ 불기 버튼을 누르면 바다가 빨리 흘러요.</p>
+ <p style="font-size:18px;color:#f3e6d3;font-weight:700;line-height:1.5">"학교가 물에 잠겼으면 좋겠다!"</p>
+ <p style="color:#9bb3cc;font-style:italic">(소원 이루어지는 소리)</p>
+ <p>이런! 장독대학교가 정말 물에 잠겨버렸어요.<br>급히 장독대에 몸을 숨겼지만, 물에 잠겨도 졸업은 해야 해요!<br>팔만 내민 채 표류물을 건져 무사히 졸업해 보아요. 굿럭!</p>
  <button id="go">AR 시작</button>
  <button id="go2" style="background:none;border-color:#2a4160;color:#c4d4e6;font-size:13px;padding:8px 14px">카메라 없이 보기</button>
  <div id="err"></div>
@@ -86,7 +87,7 @@ root.scale.setScalar(SC);scene.add(root);root.add(world);world.add(ship);ship.ad
 const P={x:0,z:0,h:0,v:0};
 let started=false,flow=.6,flowPh=0,lv=0,blowHold=false,blowKey=false,lastAct=0,actBase=0,firstAct=false,calm=0,seq=null,ending=0,loved=false,
  o=1,idleT=1,phL=0,phR=PI,hits=0,shake=0,kick=0,energy=0,ringAcc=0,lastPt=null,wave=null,sunk=0,why='',sinkLvl=0,sinkS=0,sweeps=0,
- msgT=0,msgTxt='',zf=0,strainT=0,spawnIt=2,spawnW=0,weekT=0,sem=1,exam1=false,exam2=false,nextIn=99,nextLbl='',exams=[],closedStill=0,aged=false,
+ msgT=0,msgTxt='',zf=0,strainT=0,spawnIt=2,spawnW=0,weekT=0,sem=1,exam1=false,exam2=false,nextIn=99,nextLbl='',exams=[],
  duckDone=false,ringDone=false,movedOnce=false,headSeen=false,pickedOnce=false,wavedOnce=false,hintT=0,lastHint='',
  coverKey=false,covered=false,lum=120,lumBase=120,lastLum=0,curT=0,sensorMode=false,lookYaw=0,lookPitch=0,bx=0,bz=0,prevT=1,prevClosed=false,survived=0;
 // ================= sea mesh (separable base waves + local ripples) =================
@@ -202,12 +203,12 @@ function calibrate(){if(sensorMode){const f=v(0,0,-1).applyQuaternion(sensorQuat
 let sayTO=0;
 function say(txt,ms){E.say.textContent=txt;E.say.style.opacity=1;clearTimeout(sayTO);if(ms)sayTO=setTimeout(()=>E.say.style.opacity=0,ms);}
 const flashMsg=t=>{msgTxt=t;msgT=2;};
-const DEX={love:['힘내','오다 주웠어','오리를 데리고 표류하는 닫힌 장독 곁에서 노란 버튼'],books:['복수 전공','눈 앞이 깜깜해졌다','아주 두꺼운 책을 뚜껑 위에 3권 쌓기'],rest:['쉬었음 청년','그냥 쉬고 싶어졌다','첫 조작 뒤 30초 동안 아무것도 하지 않기'],age:['숙성','묵히니 깊은 맛이 났다','뚜껑을 닫은 채 15초 동안 앞으로 가지 않고 버티기'],warn:['학사경고','시험에 세 번 휩쓸렸다','시험에 3번 휩쓸리기 (휩쓸릴 때마다 장독이 가라앉아요)'],burn:['번아웃','장독이 깨져 가라앉았다','장독을 5번 두드려 깨뜨리기'],ring:['오링','귀여운게 세상을 지배한다.','오리 3마리 모으기 (2마리는 뚜껑 위, 3번째부터는 졸졸 따라와요)']};
+const DEX={love:['힘내','오다 주웠어','오리를 데리고 표류하는 닫힌 장독 곁에서 노란 버튼'],books:['복수 전공','눈 앞이 깜깜해졌다','아주 두꺼운 책을 뚜껑 위에 3권 쌓기'],rest:['쉬었음 청년','그냥 쉬고 싶어졌다','첫 조작 뒤 30초 동안 아무것도 하지 않기'],warn:['학사경고','시험에 세 번 휩쓸렸다','시험에 3번 휩쓸리기 (휩쓸릴 때마다 장독이 가라앉아요)'],burn:['번아웃','장독이 깨져 가라앉았다','장독을 5번 두드려 깨뜨리기'],ring:['오링','귀여운게 세상을 지배한다.','오리를 5마리 모아 따라오는 줄을 3마리로 만들기 (처음 2마리는 뚜껑 위로 올라가요)']};
 let dexF={};try{dexF=JSON.parse(localStorage.getItem('jarDex')||'{}');}catch(e){}
 const dexCount=()=>Object.keys(DEX).filter(k=>dexF[k]).length;
 function toast(t){E.toast.textContent=t;E.toast.style.opacity=1;clearTimeout(E.toast._t);E.toast._t=setTimeout(()=>E.toast.style.opacity=0,2600);}
-function found(k){if(dexF[k])return;dexF[k]=1;try{localStorage.setItem('jarDex',JSON.stringify(dexF));}catch(e){}toast('도감 등록 · '+DEX[k][0]);E.dexb.textContent='도감 '+dexCount()+'/7';}
-E.dexb.textContent='도감 '+dexCount()+'/7';
+function found(k){if(dexF[k])return;dexF[k]=1;try{localStorage.setItem('jarDex',JSON.stringify(dexF));}catch(e){}toast('도감 등록 · '+DEX[k][0]);E.dexb.textContent='도감 '+dexCount()+'/6';}
+E.dexb.textContent='도감 '+dexCount()+'/6';
 E.dexb.onclick=()=>{E.dexl.innerHTML=Object.keys(DEX).map(k=>'<div class="de">'+(dexF[k]?'<b>'+DEX[k][0]+'</b><br><span>"'+DEX[k][1]+'"</span>':'<b>???</b>')+'<br><span>조건: '+DEX[k][2]+'</span></div>').join('');E.dex.hidden=false;};
 E.dexx.onclick=()=>{E.dex.hidden=true;};
 // ================= sound (synthesized) =================
@@ -238,12 +239,13 @@ const sfx={
  love(){[660,880,1100,1320].forEach((f,i)=>tone(f,f,.35,'sine',.28,i*.16));},
  dark(){tone(120,35,4,'sine',.5);noise(3.5,.25,300,60,'lowpass');},
  rest(){noise(1.6,.25,900,200,'lowpass');tone(330,220,1.4,'sine',.15);},
- blow(){noise(1.1,.3,500,1600,'bandpass',0,.7);}
+ blow(){noise(1.1,.3,500,1600,'bandpass',0,.7);},
+ wish(){[1318,1568,1976,2637,3136].forEach((f,i)=>tone(f,f*1.01,.5,'sine',.2,i*.09));noise(.9,.12,6000,3000,'highpass',.1,.5);}
 };
 E.mute.onclick=()=>{muted=!muted;if(master)master.gain.value=muted?0:.8;E.mute.textContent=muted?'소리 켜기':'소리 끄기';};
 // ================= actions =================
 const touch=()=>{lastAct=performance.now()/1000;};
-function resetAll(){weekT=0;sem=1;exam1=exam2=false;closedStill=0;calm=0;aged=false;duckDone=ringDone=false;exams.length=0;sweeps=0;sinkLvl=sinkS=0;nextIn=99;
+function resetAll(){weekT=0;sem=1;exam1=exam2=false;calm=0;duckDone=ringDone=false;exams.length=0;sweeps=0;sinkLvl=sinkS=0;nextIn=99;
  for(const h of hearts)world.remove(h);hearts.length=0;hits=shake=kick=energy=0;wave=null;sunk=0;P.x=P.z=P.h=P.v=0;o=1;idleT=1;seq=null;ending=0;loved=false;zf=0;strainT=0;
  cx.clearRect(0,0,512,256);crackTex.needsUpdate=true;potParts.visible=true;rock.add(lid);for(const m of shards)if(m!==lid)rock.remove(m);shards.length=0;
  lid.userData={};lid.rotation.set(0,0,0);lid.position.set(0,TOP+.05,0);lidWater.visible=false;mouth.visible=false;rock.position.set(0,0,0);rock.rotation.set(0,0,0);bw.visible=false;rip.length=0;
@@ -260,17 +262,17 @@ function tap(sx,sy){if(sunk||seq||ending)return;cam.updateMatrixWorld();ray.setF
  if(dh.length){let g=dh[0].object;while(g&&!(g.userData&&g.userData.kind))g=g.parent;if(g){g.userData.hop=1;sfx.duck();return;}}
  for(const h of ray.intersectObject(rock,true)){if(h.object===crackMesh)continue;let ob=h.object;while(ob&&ob!==rock&&ob!==lid)ob=ob.parent;if(ob===lid)startDrink();else hit();return;}}
 function toLid(it){const u=it.userData;u.state='rising';u.k=0;u.from=it.position.clone();sfx.duck();if(u.kind==='book')sfx.scrape();}
-function checkRing(){const n=items.filter(i=>i.userData.kind==='duck'&&['rising','carried','follow'].includes(i.userData.state)).length;
- if(n>=3&&!ringDone){ringDone=duckDone=true;found('ring');say('귀여운게 세상을 지배한다.',4500);sfx.love();for(let i=items.length-1;i>=0;i--){const u=items[i].userData;if(u.kind==='duck'&&u.state==='drift')dropItem(i);}}}
+function checkRing(){
+ if(followers.length>=3&&!ringDone){ringDone=duckDone=true;found('ring');say('귀여운게 세상을 지배한다.',4500);sfx.love();for(let i=items.length-1;i>=0;i--){const u=items[i].userData;if(u.kind==='duck'&&u.state==='drift')dropItem(i);}}}
 function interact(){if(sunk||!started||seq||ending)return;touch();
  const pot=nearest(['pot'],3.8);
- if(pot){let d=followers.pop();if(!d){const i=carried.map(c=>c.userData.kind).lastIndexOf('duck');if(i>=0){d=carried.splice(i,1)[0];world.attach(d);}}
+ if(pot){let d=followers.pop();if(!d){const i=carried.map(c=>c.userData.kind).lastIndexOf('duck');if(i>=0){d=carried.splice(i,1)[0];world.attach(d);d.rotation.set(0,P.h,0);}}
   if(d){const u=d.userData;u.state='toPot';u.k=0;u.from=d.position.clone();u.to=pot;sfx.duck();return;}}
  const it=nearest(['duck','book'],3);
  if(it){const u=it.userData;
   if(u.kind==='duck'){if(duckDone)return;if(onLid('duck')<2&&onLid()<5)toLid(it);else{u.state='follow';followers.push(it);sfx.duck();}checkRing();return;}
   if(onLid()<5){toLid(it);return;}}
- if(carried.length){const c=carried.pop();world.attach(c);const u=c.userData;u.state='dropping';u.k=0;u.from=c.position.clone();sfx.plip();}}
+ if(carried.length){const c=carried.pop();world.attach(c);c.rotation.set(0,P.h,0);const u=c.userData;u.state='dropping';u.k=0;u.from=c.position.clone();sfx.plip();}}
 function startDrink(){if(seq||ending||sunk||!started)return;if(onLid()>0){flashMsg('뚜껑 위를 비워야 마실 수 있어요');return;}seq={type:'drink',t:0,t0:null,f:{}};E.say.style.opacity=0;}
 function startDark(){seq={type:'dark',t:0,f:{}};ending=3;}
 function startRest(){seq={type:'rest',t:0,f:{}};ending=4;}
@@ -365,9 +367,6 @@ function update(t,dt){
  P.v+=((both?2.4:0)-P.v)*Math.min(1,dt*3);
  P.x+=Math.sin(P.h)*P.v*dt;P.z+=Math.cos(P.h)*P.v*dt;if(!sunk)P.x-=flow*.3*dt;
  ship.position.set(P.x,0,P.z);ship.rotation.y=P.h;updWater(t,dt);
- // ----- hidden endings -----
- closedStill=(closed&&P.v<.3&&!seq&&!ending&&!sunk)?closedStill+dt:0;
- if(closedStill>15&&!aged&&!seq){aged=true;found('age');say('묵히니 깊은 맛이 났다.',4500);sfx.love();}
  // ----- semester: exam every 18 s -----
  if(started&&!seq&&!ending&&!sunk){weekT+=dt;
   if(!exam1&&weekT>=15.5){exam1=true;examWave('중간고사');}
@@ -385,7 +384,7 @@ function update(t,dt){
    else if(u.kind==='pot'&&u.eyesG.visible){u.lidM.position.y=TOP+.05;u.lidM.rotation.x=0;u.eyesG.visible=false;}
    dk.position.x-=Math.max(.35*(1-calm*.9),flow)*u.spd*dt*(u.react>0?0:1);dk.position.z+=Math.sin(t*.6+u.p)*.1*dt;u.hop=Math.max(0,u.hop-dt*1.6);
    dk.position.y=BASEY[u.kind]+waveAt(dk.position.x,dk.position.z,t)*.9+(u.kind==='duck'?Math.sin(u.hop*PI)*.5:0);
-   if(u.kind==='duck'){dk.rotation.y=-PI/2+Math.sin(t*.8+u.p)*.3;dk.rotation.z=Math.sin(t*1.7+u.p)*.08;}else{if(!(u.react>0))dk.rotation.y+=dt*.15*(u.p>3?1:-1);dk.rotation.z=Math.sin(t*1.2+u.p)*.05;}
+   if(u.kind==='duck')dk.rotation.set(0,-PI/2+Math.sin(t*.8+u.p)*.3,Math.sin(t*1.7+u.p)*.08);else{if(!(u.react>0))dk.rotation.y+=dt*.15*(u.p>3?1:-1);dk.rotation.x=0;dk.rotation.z=Math.sin(t*1.2+u.p)*.05;}
    const dx=dk.position.x-P.x,dz=dk.position.z-P.z,dd=Math.hypot(dx,dz),sr=u.kind==='pot'?3:2.2;
    if(!sunk&&dd<sr&&dd>.01){dk.position.x+=dx/dd*(sr-dd)*.5;dk.position.z+=dz/dd*(sr-dd)*.5;}
    if(u.kind==='duck'&&!sunk&&!locked&&dd<1.9&&t-u.lastSq>1.6){u.lastSq=t;u.hop=1;sfx.duck();}
@@ -393,7 +392,7 @@ function update(t,dt){
   else if(u.state==='follow'){const idx=followers.indexOf(dk);if(idx<0){u.state='drift';continue;}
    const lead=idx===0?P:followers[idx-1].position,fx=dk.position.x-lead.x,fz=dk.position.z-lead.z,fd=Math.hypot(fx,fz)||1,tx=lead.x+fx/fd*1.8,tz=lead.z+fz/fd*1.8;
    dk.position.x+=(tx-dk.position.x)*Math.min(1,dt*4);dk.position.z+=(tz-dk.position.z)*Math.min(1,dt*4);
-   dk.position.y=BASEY.duck+waveAt(dk.position.x,dk.position.z,t)*.9;dk.rotation.y=Math.atan2(lead.x-dk.position.x,lead.z-dk.position.z);dk.rotation.z=Math.sin(t*1.7+u.p)*.08;}
+   dk.position.y=BASEY.duck+waveAt(dk.position.x,dk.position.z,t)*.9;dk.rotation.set(0,Math.atan2(lead.x-dk.position.x,lead.z-dk.position.z),Math.sin(t*1.7+u.p)*.08);}
   else if(u.state==='rising'){u.k=Math.min(1,u.k+dt/.9);
    const bk=carried.filter(c=>c.userData.kind==='book').length,dkn=carried.filter(c=>c.userData.kind==='duck').length;
    const slot=u.kind==='book'?v(0,.3+bk*.71,0):v(dkn?.45:0,.3+bk*.71,0),tg=world.worldToLocal(lid.localToWorld(slot));
@@ -458,7 +457,7 @@ function update(t,dt){
 let last=0;
 function loop(ts){const t=ts/1000,dt=Math.min(t-last,.05);last=t;update(t,dt);ren.render(scene,cam);requestAnimationFrame(loop);}
 async function begin(useCam){
- audioInit();E.err.textContent=useCam?'카메라를 켜는 중…':'';
+ audioInit();sfx.wish();E.err.textContent=useCam?'카메라를 켜는 중…':'';
  try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')await DeviceOrientationEvent.requestPermission();}catch(e){}
  if(useCam){try{vid.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});await vid.play();}
   catch(e){E.err.textContent='카메라를 쓸 수 없어요. 물 배경으로 보여줄게요.';await new Promise(r=>setTimeout(r,900));}}
@@ -467,11 +466,11 @@ async function begin(useCam){
  E.start.hidden=true;for(const id of ['hud','hint','pl','pr','act'])E[id].hidden=false;started=true;touch();actBase=lastAct;requestAnimationFrame(loop);}
 E.go.onclick=()=>begin(true);E.go2.onclick=()=>begin(false);
 window.__g={get hits(){return hits},get sunk(){return sunk},get ending(){return ending},get loved(){return loved},get carried(){return carried.length},get items(){return items.length},get seq(){return seq&&seq.type},get flow(){return flow},get sem(){return sem},get wave(){return !!wave},
- get exams(){return exams.slice()},get followers(){return followers.length},get gpaTxt(){return gpaText()},get sweeps(){return sweeps},get hearts(){return hearts.length},get duckDone(){return duckDone},get dexN(){return dexCount()},get aged(){return aged},get sinkLvl(){return sinkLvl},
+ get exams(){return exams.slice()},get followers(){return followers.length},get gpaTxt(){return gpaText()},get sweeps(){return sweeps},get hearts(){return hearts.length},get duckDone(){return duckDone},get dexN(){return dexCount()},get sinkLvl(){return sinkLvl},
  get shade(){return parseFloat(E.shade.style.opacity||0)},get vig(){return parseFloat(E.vig.style.opacity||0)},get lidRot(){return lid.rotation.x},get lidWaterVis(){return lidWater.visible},
- count(k){return items.filter(i=>i.userData.kind===k).length;},states(k){return items.filter(i=>i.userData.kind===k).map(i=>i.userData.state);},
+ duckUp(){return items.filter(i=>i.userData.kind==='duck').map(i=>{const q=new T.Quaternion();i.getWorldQuaternion(q);return +v(0,1,0).applyQuaternion(q).y.toFixed(2);});},count(k){return items.filter(i=>i.userData.kind===k).length;},states(k){return items.filter(i=>i.userData.kind===k).map(i=>i.userData.state);},
  bench(n){const t0=performance.now();for(let i=0;i<n;i++)update(1000+i*.033,.033);return (performance.now()-t0)/n;},
- interact,spawnItem,P,clear:clearItems,setIdle(s){lastAct=performance.now()/1000-s;},setSem(v2){weekT=v2;},blow(on){blowKey=on;},cover(on){coverKey=on;},still(v2){closedStill=v2;},tap,drink:startDrink};
+ interact,spawnItem,P,clear:clearItems,setIdle(s){lastAct=performance.now()/1000-s;},setSem(v2){weekT=v2;},blow(on){blowKey=on;},cover(on){coverKey=on;},tap,drink:startDrink};
 </script>
 </body>
 </html>
