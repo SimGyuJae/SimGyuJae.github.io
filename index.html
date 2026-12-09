@@ -22,6 +22,7 @@ button{font:inherit;color:var(--ink);background:var(--btn);border:2px solid #f3e
 #side button{pointer-events:auto;font-size:11px;padding:6px 8px;opacity:.88}
 .pad{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:78px;height:78px;border-radius:50%;border:3px solid #f3e6d3;background:rgba(122,46,14,.85);color:var(--ink);font-size:34px;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:5}
 .pad.on{background:#c9622a}#pl{left:16px}#pr{right:16px}
+ .pad .hand-icon{display:block;width:38px;height:38px;fill:#fff;pointer-events:none;flex:none}
 #act{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);left:50%;margin-left:-36px;width:72px;height:72px;border-radius:50%;border:5px solid #ffd93d;background:rgba(255,217,61,.25);z-index:5;padding:0}
 #act::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#ffd93d}
 #act.near{animation:pulse .9s infinite}
@@ -49,9 +50,9 @@ button{font:inherit;color:var(--ink);background:var(--btn);border:2px solid #f3e
 <div id="shade"></div><canvas id="cv"></canvas><div id="vig"></div>
 <div id="dim"></div><div id="bt"></div><div id="bb"></div><div id="say"></div><div id="toast"></div>
 <div id="hud" hidden><div><div id="st"></div><div id="wk"></div><div id="gpa"></div><div class="bar" id="ebar"><i></i></div></div>
- <div id="side"><button id="re">다시 맞추기</button><button id="blow">후~ 불기</button><button id="dexb">도감 0/6</button><button id="mute">소리 끄기</button></div></div>
+ <div id="side"><button id="re">다시 맞추기</button><button id="dexb">도감 0/6</button><button id="mute">소리 끄기</button></div></div>
 <div id="hint" hidden></div>
-<div class="pad" id="pl" hidden>▲</div><button id="act" hidden aria-label="상호작용"></button><div class="pad" id="pr" hidden>▲</div>
+<div class="pad" id="pl" aria-label="왼손 젓기" hidden><svg class="hand-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path transform="translate(32 0) scale(-1 1)" d="M10 28c-1 0-2-.5-2.6-1.4L2.8 19a2 2 0 0 1 3.1-2.4l3 3.1V8a1.8 1.8 0 1 1 3.6 0v6h1V4.7a1.8 1.8 0 1 1 3.6 0V14h1V6a1.8 1.8 0 1 1 3.6 0v9h1v-5a1.8 1.8 0 1 1 3.6 0v9.3c0 3.2-1.1 5.8-3.2 7.7-.7.7-1.6 1-2.6 1z"/></svg></div><button id="act" hidden aria-label="상호작용"></button><div class="pad" id="pr" aria-label="오른손 젓기" hidden><svg class="hand-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M10 28c-1 0-2-.5-2.6-1.4L2.8 19a2 2 0 0 1 3.1-2.4l3 3.1V8a1.8 1.8 0 1 1 3.6 0v6h1V4.7a1.8 1.8 0 1 1 3.6 0V14h1V6a1.8 1.8 0 1 1 3.6 0v9h1v-5a1.8 1.8 0 1 1 3.6 0v9.3c0 3.2-1.1 5.8-3.2 7.7-.7.7-1.6 1-2.6 1z"/></svg></div>
 <div id="over" hidden><h2 id="ot"></h2><p id="op"></p><button id="again">다시 시작</button></div>
 <button id="restart" hidden>처음으로</button>
 <div id="dex" hidden><h2>엔딩 도감</h2><div id="dexl"></div><button id="dexx">닫기</button></div>
@@ -67,7 +68,7 @@ button{font:inherit;color:var(--ink);background:var(--btn);border:2px solid #f3e
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,E={};
-for(const id of ['st','wk','gpa','ebar','say','shade','vig','dim','bt','bb','hint','over','ot','op','restart','toast','dex','dexl','dexb','dexx','act','pl','pr','blow','mute','re','again','go','go2','err','start','hud','vid','cv'])E[id]=document.getElementById(id);
+for(const id of ['st','wk','gpa','ebar','say','shade','vig','dim','bt','bb','hint','over','ot','op','restart','toast','dex','dexl','dexb','dexx','act','pl','pr','mute','re','again','go','go2','err','start','hud','vid','cv'])E[id]=document.getElementById(id);
 E.ebarI=E.ebar.firstElementChild;
 // ================= helpers & caches =================
 const lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),sm=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x);},v=(x,y,z)=>new T.Vector3(x,y,z),PI=Math.PI;
@@ -85,7 +86,7 @@ const SC=.26,DIST=2.4,FLOOR=-1;
 root.scale.setScalar(SC);scene.add(root);root.add(world);world.add(ship);ship.add(rock);
 // ================= state =================
 const P={x:0,z:0,h:0,v:0};
-let started=false,flow=.6,flowPh=0,lv=0,blowHold=false,blowKey=false,lastAct=0,actBase=0,firstAct=false,calm=0,seq=null,ending=0,loved=false,
+let started=false,flow=.6,flowPh=0,lv=0,blowKey=false,lastAct=0,actBase=0,firstAct=false,calm=0,seq=null,ending=0,loved=false,
  o=1,idleT=1,phL=0,phR=PI,hits=0,shake=0,kick=0,energy=0,ringAcc=0,lastPt=null,wave=null,sunk=0,why='',sinkLvl=0,sinkS=0,sweeps=0,
  msgT=0,msgTxt='',zf=0,strainT=0,spawnIt=2,spawnW=0,weekT=0,sem=1,exam1=false,exam2=false,nextIn=99,nextLbl='',exams=[],
  duckDone=false,ringDone=false,movedOnce=false,headSeen=false,pickedOnce=false,wavedOnce=false,hintT=0,lastHint='',
@@ -283,8 +284,6 @@ addEventListener('keydown',e=>{touch();setKey(e.code,true);});addEventListener('
 for(const [id,k] of [['pl','a'],['pr','d']]){const on=f=>e=>{e.preventDefault();e.stopPropagation();if(f)touch();keys[k]=f;};
  E[id].addEventListener('pointerdown',on(true));for(const ev of ['pointerup','pointerleave','pointercancel'])E[id].addEventListener(ev,on(false));}
 E.act.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();interact();});
-E.blow.addEventListener('pointerdown',e=>{e.preventDefault();blowHold=true;touch();sfx.blow();});
-for(const ev of ['pointerup','pointerleave','pointercancel'])E.blow.addEventListener(ev,()=>{blowHold=false;});
 function walk(dx,dy){_f.set(0,0,-1).applyQuaternion(cam.quaternion);_f.y=0;_f.normalize();_r.set(-_f.z,0,_f.x);bx+=_f.x*(-dy*.005)+_r.x*(-dx*.005);bz+=_f.z*(-dy*.005)+_r.z*(-dx*.005);}
 E.cv.addEventListener('contextmenu',e=>e.preventDefault());
 E.cv.addEventListener('pointerdown',e=>{touch();E.cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),moved:0,look:e.button===2||e.shiftKey});});
@@ -320,7 +319,7 @@ let cacheTxt={};
 const setT=(k,el,val)=>{if(cacheTxt[k]!==val){cacheTxt[k]=val;el.textContent=val;}};
 function update(t,dt){
  curT=t;lumStep(t);
- const re=(blowKey||blowHold)?.5:0;lv+=(Math.min(1,re*2)-lv)*Math.min(1,dt*8);
+ const re=blowKey?.5:0;lv+=(Math.min(1,re*2)-lv)*Math.min(1,dt*8);
  const locked=!!seq||ending>0||sunk>0,ka=!locked&&keys.a,kd=!locked&&keys.d,cov=covered||coverKey;
  if(re>.12||cov)lastAct=t;if(!firstAct&&lastAct>actBase+.001)firstAct=true;
  const idleSec=firstAct?t-lastAct:0;calm=idleSec>20?Math.min(1,(idleSec-20)/10):0;
@@ -436,18 +435,18 @@ function update(t,dt){
  const zs=SC*(1+.45*zf);cam.position.set(bx,0,bz);root.scale.setScalar(zs);root.position.set(-P.x*zs,FLOOR+.7*zs-.95*zf,-DIST+.45*zf-P.z*zs);
  // ----- hints -----
  if(P.v>.5)movedOnce=true;if(movedOnce&&o>.95)headSeen=true;if(carried.length||followers.length)pickedOnce=true;if(energy>.3)wavedOnce=true;hintT+=dt;
- let hs=!movedOnce?'양쪽 ▲를 동시에 눌러 앞으로 가 보세요':!headSeen?'움직이다 멈추면 머리가 올라와요. 머리를 들어야 주변이 보여요':!pickedOnce?'노란 버튼: 오리는 뚜껑 위(2마리까지)로, 책도 뚜껑 위로 올라가요':!wavedOnce?'화면을 끌면 잔물결 · 후~ 버튼을 누르면 바다가 빨라져요':hintT>110?'뚜껑을 톡 누르면 바닷물을 마셔요':'';
+ let hs=!movedOnce?'양쪽 손 버튼을 동시에 눌러 앞으로 가 보세요':!headSeen?'움직이다 멈추면 머리가 올라와요. 머리를 들어야 주변이 보여요':!pickedOnce?'노란 버튼: 오리는 뚜껑 위(2마리까지)로, 책도 뚜껑 위로 올라가요':!wavedOnce?'화면을 끌면 잔물결이 생겨요':hintT>110?'뚜껑을 톡 누르면 바닷물을 마셔요':'';
  if(ending)hs='';setT('hint',E.hint,hs);
  // ----- HUD -----
  let msg;msgT-=dt;
  if(msgT>0)msg='<b>'+msgTxt+'</b>';else if(ending)msg='';else if(seq)msg='<b>…</b>';else if(sunk)msg='<b>침몰 중…</b>';
  else if(!wave&&nextIn<=5&&nextIn>0)msg='<b>'+nextLbl+'까지 '+Math.ceil(nextIn)+'초</b> · 뚜껑을 닫아요';
- else if(wave)msg='<b>'+wave.label+' 파도! 뚜껑을 닫아요</b> · 양쪽 ▲를 눌러요';
- else if(cov)msg='<b>눈을 감았어요</b>';else if(blowHold)msg='<b>후~</b>';
+ else if(wave)msg='<b>'+wave.label+' 파도! 뚜껑을 닫아요</b> · 양쪽 손 버튼을 눌러요';
+ else if(cov)msg='<b>눈을 감았어요</b>';
  else if(books>=1&&o>.02)msg='<b>책이 무거워 뚜껑이 잘 안 들려요</b>';
  else if(o>.02)msg=target?'<b>머리 올림</b> · 가만히 있을 때만 주변을 볼 수 있어요':'<b>뚜껑 닫는 중…</b>';
  else if(both)msg='<b>전진!</b> · 양쪽을 동시에 젓는 중';else if(ka||kd)msg='<b>한쪽만 움직이는 중</b> · 제자리에서 방향만 바뀌어요';
- else msg='▲를 <b>동시에</b> 눌러야 앞으로 가요';
+ else msg='양쪽 손 버튼을 <b>동시에</b> 눌러야 앞으로 가요';
  if(cacheTxt.st!==msg){cacheTxt.st=msg;E.st.innerHTML=msg;E.st.style.display=msg?'block':'none';}
  setT('wk',E.wk,sem+'학기 '+Math.min(16,Math.floor(weekT/2.25)+1)+'주차');setT('gpa',E.gpa,'평점 '+gpaText()+' / 4.3');
  const ew=(nextIn<99?Math.max(0,Math.min(100,(1-nextIn/18)*100)):0).toFixed(0)+'%';if(cacheTxt.ew!==ew){cacheTxt.ew=ew;E.ebarI.style.width=ew;}
